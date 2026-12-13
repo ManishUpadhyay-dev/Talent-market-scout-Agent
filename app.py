@@ -16,6 +16,7 @@ from agent.memory_store import (
     get_recruiter_preferences,
     save_recruiter_preferences,
 )
+from tools.jobs_api import SUPPORTED_COUNTRIES
 
 load_dotenv()
 
@@ -414,41 +415,69 @@ def _init_session_state() -> None:
         st.session_state.run_error = None
 
 
-def _build_initial_state(
+def validate_search_inputs(
     role: str,
+    country: str,
     location: str,
     experience: str,
     work_type: str,
     currency: str,
+) -> Dict[str, str]:
+    """Validate mandatory search form fields; optional skills/notes are excluded."""
+    errors: Dict[str, str] = {}
+    if not (role or "").strip():
+        errors["role"] = "Please enter a Job Title / Role."
+    if not (country or "").strip():
+        errors["country"] = "Please select a Country."
+    if not (location or "").strip():
+        errors["location"] = "Please enter a Target City / Location."
+    if not (experience or "").strip() or experience.startswith("Select"):
+        errors["experience"] = "Please select an Experience Level."
+    if not (work_type or "").strip() or work_type.startswith("Select"):
+        errors["work_type"] = "Please select an Employment Type."
+    if not (currency or "").strip():
+        errors["currency"] = "Please select a Currency."
+    return errors
+
+
+def _build_initial_state(
+    role: str,
+    location: str,
+    country: str,
+    experience: str,
+    work_type: str,
+    currency: str,
+    scout_skills: str,
     notes: str,
 ) -> Dict[str, Any]:
     """Assemble the initial ScoutState dictionary from form inputs."""
-    parts = []
-    if role.strip():
-        parts.append(f"Role: {role.strip()}")
-    if location.strip():
-        parts.append(f"Location: {location.strip()}")
-    if experience != "Any":
-        parts.append(f"Experience: {experience}")
-    if work_type != "Any":
-        parts.append(f"Work type: {work_type}")
-    if currency != "Auto-detect":
-        parts.append(f"Currency: {currency}")
+    parts = [
+        f"Role: {role.strip()}",
+        f"Country: {country.strip()}",
+        f"Location: {location.strip()}",
+        f"Experience: {experience}",
+        f"Work type: {work_type}",
+        f"Currency: {currency}",
+    ]
+    if scout_skills.strip():
+        parts.append(f"Skills: {scout_skills.strip()}")
     if notes.strip():
         parts.append(f"Notes: {notes.strip()}")
 
-    user_request = "; ".join(parts) if parts else "Hiring request with unspecified details"
+    user_request = "; ".join(parts)
 
     return {
         "user_request": user_request,
+        "strict_validation": True,
         "recruiter_id": st.session_state.get("recruiter_id", "default_recruiter"),
         "memory_enabled": st.session_state.get("memory_enabled", True),
         "applied_preferences": {},
-        "role": role.strip() or None,
-        "location": location.strip() or None,
-        "experience": None if experience == "Any" else experience,
-        "work_type": None if work_type == "Any" else work_type,
-        "currency": None if currency == "Auto-detect" else currency,
+        "role": role.strip(),
+        "location": location.strip(),
+        "country": country.strip().lower(),
+        "experience": experience,
+        "work_type": work_type,
+        "currency": currency,
         "clarification_needed": False,
         "clarification_questions": [],
         "clarification_answers": [],
@@ -461,6 +490,7 @@ def _build_initial_state(
         "plan_revisions": 0,
         "plan_validation_error": None,
         "messages": [],
+        "attempt_msg_start": 0,
         "tool_call_count": 0,
         "postings": [],
         "retry_count": 0,
@@ -522,6 +552,10 @@ def _render_report(state_result: Dict[str, Any]) -> None:
             "Search stopped after 2 clarification attempts because the target role or location "
             "was still unclear. Please enter a specific role and location above to run a market search."
         )
+
+    run_errors = (report.get("run_notes") or {}).get("errors") or []
+    if run_errors:
+        st.warning("API / Execution Warnings:\n" + "\n".join(f"- {err}" for err in run_errors))
 
     applied = state_result.get("applied_preferences") or {}
     if applied:
@@ -821,33 +855,68 @@ def main() -> None:
     with hero_right:
         _render_3d_globe()
 
+    country_options = list(SUPPORTED_COUNTRIES.keys())
+    if "form_errors" not in st.session_state:
+        st.session_state.form_errors = {}
+
     with st.form("hiring_request_form"):
         col_a, col_b = st.columns(2)
         with col_a:
             role = st.text_input(
-                "Target Role",
-                placeholder="e.g., Python Backend Engineer",
+                "Job Title / Role *",
+                placeholder="e.g., Software Engineer",
             )
+            if "role" in st.session_state.form_errors:
+                st.error(st.session_state.form_errors["role"])
+
+            country = st.selectbox(
+                "Country *",
+                options=country_options,
+                index=0,
+                format_func=lambda code: f"{SUPPORTED_COUNTRIES[code]} ({code})",
+            )
+            if "country" in st.session_state.form_errors:
+                st.error(st.session_state.form_errors["country"])
+
             experience = st.selectbox(
-                "Experience Level",
-                ["Any", "Entry / Junior", "Mid-level", "Senior", "Staff / Lead"],
+                "Experience Level *",
+                ["Select experience level...", "Entry / Junior", "Mid-level", "Senior", "Staff / Lead"],
+                index=0,
             )
-            currency = st.selectbox(
-                "Currency",
-                ["Auto-detect", "USD", "INR", "GBP", "EUR", "CAD", "AUD"],
+            if "experience" in st.session_state.form_errors:
+                st.error(st.session_state.form_errors["experience"])
+
+            scout_skills = st.text_input(
+                "Scout Skills (Optional)",
+                placeholder="e.g., Python, PostgreSQL, Docker",
             )
         with col_b:
             location = st.text_input(
-                "Target Location",
-                placeholder="e.g., Bangalore or London",
+                "Target City / Location *",
+                placeholder="e.g., Noida, Bangalore, or London",
             )
+            if "location" in st.session_state.form_errors:
+                st.error(st.session_state.form_errors["location"])
+
             work_type = st.selectbox(
-                "Work Type",
-                ["Any", "Full-time", "Contract", "Remote", "Hybrid", "Onsite"],
+                "Employment Type *",
+                ["Select employment type...", "Full-time", "Contract", "Remote", "Hybrid", "Onsite"],
+                index=0,
             )
+            if "work_type" in st.session_state.form_errors:
+                st.error(st.session_state.form_errors["work_type"])
+
+            currency = st.selectbox(
+                "Currency *",
+                ["INR", "USD", "GBP", "EUR", "CAD", "AUD"],
+                index=0,
+            )
+            if "currency" in st.session_state.form_errors:
+                st.error(st.session_state.form_errors["currency"])
+
             notes = st.text_input(
                 "Additional Context (Optional)",
-                placeholder="e.g., PostgreSQL and Kubernetes",
+                placeholder="e.g., Immediate joiner or product team",
             )
 
         submitted = st.form_submit_button("Run Talent Market Scout", use_container_width=True)
@@ -935,18 +1004,25 @@ def main() -> None:
 
     if submitted:
         st.session_state.run_error = None
-        st.session_state.thread_id = str(uuid.uuid4())
-        initial_state = _build_initial_state(
-            role, location, experience, work_type, currency, notes
+        validation_errors = validate_search_inputs(
+            role, country, location, experience, work_type, currency
         )
-        config = {"configurable": {"thread_id": st.session_state.thread_id}}
+        st.session_state.form_errors = validation_errors
+        if validation_errors:
+            st.rerun()
+        else:
+            st.session_state.thread_id = str(uuid.uuid4())
+            initial_state = _build_initial_state(
+                role, location, country, experience, work_type, currency, scout_skills, notes
+            )
+            config = {"configurable": {"thread_id": st.session_state.thread_id}}
 
-        with st.spinner("Scouting live job market data..."):
-            try:
-                output = st.session_state.graph.invoke(initial_state, config=config)
-                _handle_graph_output(output)
-            except Exception as exc:
-                st.session_state.run_error = str(exc)
+            with st.spinner("Scouting live job market data..."):
+                try:
+                    output = st.session_state.graph.invoke(initial_state, config=config)
+                    _handle_graph_output(output)
+                except Exception as exc:
+                    st.session_state.run_error = str(exc)
 
     if st.session_state.workflow_status:
         st.caption(f"Workflow Status: **{st.session_state.workflow_status}**")

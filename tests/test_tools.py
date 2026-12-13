@@ -12,7 +12,7 @@ def test_infer_country_code():
     assert infer_country_code("Bangalore, India") == "in"
     assert infer_country_code("London, UK") == "gb"
     assert infer_country_code("Austin", explicit_country="US") == "us"
-    assert infer_country_code("Remote") == "us"
+    assert infer_country_code("Remote") is None
 
 
 def test_adzuna_tool_missing_credentials():

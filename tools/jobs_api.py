@@ -13,6 +13,17 @@ load_dotenv()
 ADZUNA_BASE_URL = "https://api.adzuna.com/v1/api/jobs"
 DEFAULT_TIMEOUT_SECONDS = 15
 
+# Supported Adzuna country codes verified for this integration
+SUPPORTED_COUNTRIES: Dict[str, str] = {
+    "in": "India",
+    "us": "United States",
+    "gb": "United Kingdom",
+    "ca": "Canada",
+    "au": "Australia",
+    "de": "Germany",
+    "sg": "Singapore",
+}
+
 # Supported Adzuna country codes mapped from common country/city names
 LOCATION_COUNTRY_MAP = {
     "india": "in",
@@ -23,6 +34,17 @@ LOCATION_COUNTRY_MAP = {
     "hyderabad": "in",
     "pune": "in",
     "chennai": "in",
+    "noida": "in",
+    "greater noida": "in",
+    "gurgaon": "in",
+    "gurugram": "in",
+    "kolkata": "in",
+    "ahmedabad": "in",
+    "jaipur": "in",
+    "kochi": "in",
+    "indore": "in",
+    "chandigarh": "in",
+    "mohali": "in",
     "uk": "gb",
     "united kingdom": "gb",
     "london": "gb",
@@ -46,8 +68,11 @@ LOCATION_COUNTRY_MAP = {
 }
 
 
-def infer_country_code(location: str, explicit_country: Optional[str] = None) -> str:
-    """Return a valid Adzuna 2-letter country code from explicit input or location text."""
+def infer_country_code(location: str, explicit_country: Optional[str] = None) -> Optional[str]:
+    """Return a valid Adzuna 2-letter country code from explicit input or location text.
+
+    Returns None when country is not explicitly provided and cannot be inferred.
+    """
     if explicit_country and len(explicit_country.strip()) == 2:
         return explicit_country.strip().lower()
 
@@ -55,7 +80,7 @@ def infer_country_code(location: str, explicit_country: Optional[str] = None) ->
     for keyword, code in LOCATION_COUNTRY_MAP.items():
         if keyword in loc_lower:
             return code
-    return "us"
+    return None
 
 
 def _normalize_job(raw_job: Dict[str, Any]) -> Dict[str, Any]:
@@ -154,6 +179,16 @@ def fetch_adzuna_jobs(
         }
 
     country_code = infer_country_code(location, country)
+    if not country_code:
+        return {
+            "jobs": [],
+            "total_available": 0,
+            "pages_fetched": 0,
+            "country": "",
+            "errors": [
+                "Country could not be determined from location. Please select a country explicitly."
+            ],
+        }
     per_page = max(1, min(results_per_page, 50))
     total_pages = max(1, max_pages)
 

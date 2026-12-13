@@ -43,6 +43,7 @@ def build_cli_initial_state(
         "applied_preferences": {},
         "role": None,
         "location": None,
+        "country": None,
         "experience": None,
         "work_type": None,
         "currency": None,

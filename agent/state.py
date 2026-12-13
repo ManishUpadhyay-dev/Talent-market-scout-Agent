@@ -15,11 +15,13 @@ class ScoutState(TypedDict):
 
     # --- Input & Extracted Hiring Requirements ---
     user_request: str
+    strict_validation: bool
     recruiter_id: str
     memory_enabled: bool
     applied_preferences: Dict[str, str]
     role: Optional[str]
     location: Optional[str]
+    country: Optional[str]
     experience: Optional[str]
     work_type: Optional[str]
     currency: Optional[str]
@@ -39,6 +41,7 @@ class ScoutState(TypedDict):
     plan_revisions: int
     plan_validation_error: Optional[str]
     messages: Annotated[List[AnyMessage], add_messages]
+    attempt_msg_start: int
     tool_call_count: int
     postings: List[Dict[str, Any]]
     retry_count: int

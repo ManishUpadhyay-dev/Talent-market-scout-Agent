@@ -88,12 +88,37 @@ def _build_combined_request(state: ScoutState) -> str:
     return "\n\n".join(parts)
 
 
+def validate_mandatory_inputs(state: Dict[str, Any]) -> List[str]:
+    """Validate all 6 mandatory search inputs on the backend."""
+    missing: List[str] = []
+    if not str(state.get("role") or "").strip():
+        missing.append("Job Title / Role is required.")
+    if not str(state.get("country") or "").strip():
+        missing.append("Country is required.")
+    if not str(state.get("location") or "").strip():
+        missing.append("Target City / Location is required.")
+    exp = str(state.get("experience") or "").strip()
+    if not exp or exp.startswith("Select"):
+        missing.append("Experience Level is required.")
+    wt = str(state.get("work_type") or "").strip()
+    if not wt or wt.startswith("Select"):
+        missing.append("Employment Type is required.")
+    if not str(state.get("currency") or "").strip():
+        missing.append("Currency is required.")
+    return missing
+
+
 def parse_and_check_node(
     state: ScoutState,
     *,
     store: Optional[BaseStore] = None,
 ) -> Dict[str, Any]:
     """Extract hiring requirements, apply optional Store preferences, and check clarity."""
+    if state.get("strict_validation"):
+        validation_errors = validate_mandatory_inputs(state)
+        if validation_errors:
+            raise ValueError("Mandatory input validation failed: " + " ".join(validation_errors))
+
     combined_text = _build_combined_request(state)
     llm = _get_llm().with_structured_output(ParsedRequest)
 
@@ -163,6 +188,7 @@ def parse_and_check_node(
     return {
         "role": role,
         "location": location,
+        "country": (state.get("country") or "").strip().lower() or None,
         "experience": experience,
         "work_type": work_type,
         "currency": currency,
@@ -320,7 +346,8 @@ def plan_search_node(state: ScoutState) -> Dict[str, Any]:
         date_range_days = 90
         target_count = DEFAULT_TARGET_POSTINGS
 
-    country_code = infer_country_code(selected_location)
+    explicit_country = (state.get("country") or "").strip().lower() or None
+    country_code = infer_country_code(selected_location, explicit_country) or ""
     search_filters = {
         "date_range_days": date_range_days,
         "experience": experience or "Any",
@@ -358,15 +385,24 @@ def plan_search_node(state: ScoutState) -> Dict[str, Any]:
     return {
         "search_plan": search_plan,
         "plan_summary": plan_summary,
-        "plan_approval_status": "awaiting_approval" if state.get("require_plan_approval") else "approved",
+        "plan_approval_status": (
+            "awaiting_approval"
+            if (state.get("require_plan_approval") and retry_count == 0)
+            else "approved"
+        ),
         "plan_validation_error": None,
+        "attempt_msg_start": len(state.get("messages") or []),
         "tool_call_count": 0,
     }
 
 
 def route_after_plan(state: ScoutState) -> str:
-    """Pause for human search-plan approval when require_plan_approval is enabled."""
-    if state.get("require_plan_approval", False) and state.get("plan_approval_status") != "approved":
+    """Pause for human search-plan approval on initial search when require_plan_approval is enabled."""
+    if (
+        state.get("require_plan_approval", False)
+        and int(state.get("retry_count") or 0) == 0
+        and state.get("plan_approval_status") != "approved"
+    ):
         return "approve_plan"
     return "fetch_agent"
 
@@ -444,7 +480,8 @@ def approve_plan_node(state: ScoutState) -> Dict[str, Any]:
                 "plan_validation_error": f"Invalid edit: {err_msg}",
             }
 
-        country_code = infer_country_code(validated.location)
+        explicit_country = (edits.get("country") or state.get("country") or "").strip().lower() or None
+        country_code = infer_country_code(validated.location, explicit_country) or ""
         updated_summary = {
             **plan_summary,
             "title_variations": validated.title_variations,
@@ -572,14 +609,16 @@ def _already_called_signatures(messages: List[Any]) -> set:
 def fetch_agent_node(state: ScoutState) -> Dict[str, Any]:
     """Use Gemini bound with fetch_adzuna_jobs (@tool) to decide and interpret tool calls."""
     search_plan = state.get("search_plan") or []
-    messages = list(state.get("messages") or [])
+    all_messages = list(state.get("messages") or [])
+    msg_start = int(state.get("attempt_msg_start") or 0)
+    attempt_messages = all_messages[msg_start:]
     errors = list(state.get("errors") or [])
     tool_call_count = int(state.get("tool_call_count") or 0)
 
     plan_prompt = HumanMessage(
         content=f"Execute this search plan (retry level {state.get('retry_count', 0)}): {json.dumps(search_plan)}"
     )
-    convo = [SystemMessage(content=TOOL_FETCH_SYSTEM_PROMPT), plan_prompt, *messages]
+    convo = [SystemMessage(content=TOOL_FETCH_SYSTEM_PROMPT), plan_prompt, *attempt_messages]
 
     try:
         bound_llm = _get_llm().bind_tools([fetch_adzuna_jobs])
@@ -599,6 +638,7 @@ def fetch_agent_node(state: ScoutState) -> Dict[str, Any]:
                 {
                     "job_title": query.get("job_title") or (state.get("role") or ""),
                     "location": query.get("location") or (state.get("location") or ""),
+                    "country": query.get("country") or (state.get("country") or ""),
                     "max_pages": 5,
                     "results_per_page": 50,
                 }
@@ -623,10 +663,14 @@ def fetch_agent_node(state: ScoutState) -> Dict[str, Any]:
                 "errors": errors,
             }
 
-        seen_sigs = _already_called_signatures(messages)
+        seen_sigs = _already_called_signatures(attempt_messages)
+        explicit_country = (state.get("country") or "").strip().lower()
         valid_calls = []
         for tc in raw_calls:
-            args = tc.get("args") or {}
+            args = dict(tc.get("args") or {})
+            if explicit_country and not args.get("country"):
+                args["country"] = explicit_country
+                tc = {**tc, "args": args}
             sig = (tc.get("name", ""), json.dumps(args, sort_keys=True))
             if sig in seen_sigs:
                 errors.append(f"Skipped repeated tool call for {args.get('job_title', '')}.")
@@ -677,8 +721,10 @@ def route_after_fetch_agent(state: ScoutState) -> str:
 
 
 def collect_tool_results_node(state: ScoutState) -> Dict[str, Any]:
-    """Extract job postings and errors from ToolMessages returned by ToolNode."""
-    messages = state.get("messages") or []
+    """Extract job postings and errors from ToolMessages returned in the current attempt."""
+    all_messages = list(state.get("messages") or [])
+    msg_start = int(state.get("attempt_msg_start") or 0)
+    messages = all_messages[msg_start:]
     existing_postings = list(state.get("postings") or [])
     existing_errors = list(state.get("errors") or [])
 
@@ -924,7 +970,7 @@ def generate_report_node(state: ScoutState) -> Dict[str, Any]:
     demand = analysis.get("demand") or {}
     salary_data = analysis.get("salary") or {}
     skills_data = analysis.get("skills") or {}
-    currency = salary_data.get("currency") or state.get("currency")
+    currency = state.get("currency") or salary_data.get("currency")
     errors = list(state.get("errors") or [])
 
     total_postings = int(demand.get("total_postings") or 0)
