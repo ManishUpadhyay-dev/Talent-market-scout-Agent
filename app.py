@@ -447,6 +447,10 @@ def _init_session_state() -> None:
         st.session_state.final_result = None
     if "run_error" not in st.session_state:
         st.session_state.run_error = None
+    if "has_attempted_submit" not in st.session_state:
+        st.session_state.has_attempted_submit = False
+    if "scroll_to_approval" not in st.session_state:
+        st.session_state.scroll_to_approval = False
 
 
 def validate_search_inputs(
@@ -544,6 +548,7 @@ def _handle_graph_output(output: Dict[str, Any]) -> None:
             st.session_state.paused_questions = None
             st.session_state.paused_plan = interrupt_payload
             st.session_state.workflow_status = "Awaiting approval"
+            st.session_state.scroll_to_approval = True
             st.session_state.final_result = None
         else:
             questions = interrupt_payload.get("questions") or [
@@ -552,11 +557,13 @@ def _handle_graph_output(output: Dict[str, Any]) -> None:
             st.session_state.paused_questions = questions
             st.session_state.paused_plan = None
             st.session_state.workflow_status = "Awaiting clarification"
+            st.session_state.scroll_to_approval = False
             st.session_state.final_result = None
     else:
         st.session_state.paused_questions = None
         st.session_state.paused_plan = None
         st.session_state.edit_plan_open = False
+        st.session_state.scroll_to_approval = False
         st.session_state.final_result = output
         if output.get("plan_approval_status") == "rejected":
             st.session_state.workflow_status = "Rejected"
@@ -875,12 +882,23 @@ def main() -> None:
     if "form_errors" not in st.session_state:
         st.session_state.form_errors = {}
 
+    if st.session_state.has_attempted_submit and "form_role" in st.session_state:
+        st.session_state.form_errors = validate_search_inputs(
+            st.session_state.get("form_role", ""),
+            st.session_state.get("form_country", ""),
+            st.session_state.get("form_location", ""),
+            st.session_state.get("form_experience", ""),
+            st.session_state.get("form_work_type", ""),
+            st.session_state.get("form_currency", ""),
+        )
+
     with st.form("hiring_request_form"):
         col_a, col_b = st.columns(2)
         with col_a:
             role = st.text_input(
                 "Job Title / Role *",
                 placeholder="e.g., Software Engineer",
+                key="form_role",
             )
             if "role" in st.session_state.form_errors:
                 st.error(st.session_state.form_errors["role"])
@@ -890,6 +908,7 @@ def main() -> None:
                 options=country_options,
                 index=0,
                 format_func=lambda code: f"{SUPPORTED_COUNTRIES[code]} ({code})",
+                key="form_country",
             )
             if "country" in st.session_state.form_errors:
                 st.error(st.session_state.form_errors["country"])
@@ -898,6 +917,7 @@ def main() -> None:
                 "Experience Level *",
                 ["Select experience level...", "Entry / Junior", "Mid-level", "Senior", "Staff / Lead"],
                 index=0,
+                key="form_experience",
             )
             if "experience" in st.session_state.form_errors:
                 st.error(st.session_state.form_errors["experience"])
@@ -905,11 +925,13 @@ def main() -> None:
             scout_skills = st.text_input(
                 "Scout Skills (Optional)",
                 placeholder="e.g., Python, PostgreSQL, Docker",
+                key="form_scout_skills",
             )
         with col_b:
             location = st.text_input(
                 "Target City / Location *",
                 placeholder="e.g., Noida, Bangalore, or London",
+                key="form_location",
             )
             if "location" in st.session_state.form_errors:
                 st.error(st.session_state.form_errors["location"])
@@ -918,6 +940,7 @@ def main() -> None:
                 "Employment Type *",
                 ["Select employment type...", "Full-time", "Contract", "Remote", "Hybrid", "Onsite"],
                 index=0,
+                key="form_work_type",
             )
             if "work_type" in st.session_state.form_errors:
                 st.error(st.session_state.form_errors["work_type"])
@@ -926,6 +949,7 @@ def main() -> None:
                 "Currency *",
                 ["INR", "USD", "GBP", "EUR", "CAD", "AUD"],
                 index=0,
+                key="form_currency",
             )
             if "currency" in st.session_state.form_errors:
                 st.error(st.session_state.form_errors["currency"])
@@ -933,6 +957,7 @@ def main() -> None:
             notes = st.text_input(
                 "Additional Context (Optional)",
                 placeholder="e.g., Immediate joiner or product team",
+                key="form_notes",
             )
 
         submitted = st.form_submit_button("Run Talent Market Scout", use_container_width=True)
@@ -1025,8 +1050,10 @@ def main() -> None:
         )
         st.session_state.form_errors = validation_errors
         if validation_errors:
+            st.session_state.has_attempted_submit = True
             st.rerun()
         else:
+            st.session_state.has_attempted_submit = False
             st.session_state.thread_id = str(uuid.uuid4())
             initial_state = _build_initial_state(
                 role, location, country, experience, work_type, currency, scout_skills, notes
@@ -1051,6 +1078,7 @@ def main() -> None:
         summary = plan_info.get("plan_summary") or {}
         st.markdown(
             f"""
+            <div id="plan-approval-anchor"></div>
             <div class="clarify-banner">
                 <div class="card-eyebrow" style="color:#0099ff; margin-bottom:8px;">
                     PLAN EDITS USED: {plan_info.get('revisions', 0)} OF {plan_info.get('max_revisions', 3)}
@@ -1123,6 +1151,20 @@ def main() -> None:
                 st.session_state.edit_plan_open = False
                 _handle_graph_output(output)
                 st.rerun()
+
+        if st.session_state.scroll_to_approval:
+            components.html(
+                """
+                <script>
+                try {
+                    const el = window.parent.document.getElementById("plan-approval-anchor");
+                    if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+                } catch (e) {}
+                </script>
+                """,
+                height=0,
+            )
+            st.session_state.scroll_to_approval = False
 
     if st.session_state.paused_questions:
         questions_html = "".join(

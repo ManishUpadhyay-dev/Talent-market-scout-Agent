@@ -312,3 +312,32 @@ def test_default_inr_and_alternative_currency_preserved_across_cycles():
 
     assert res["final_report"]["salary"]["currency"] == "USD"
     assert res["country"] == "us"
+
+
+def test_independent_error_clearing_and_one_shot_scroll_flag():
+    import app
+
+    # 1. Empty role & location -> both show errors
+    errs1 = app.validate_search_inputs("", "in", "", "Mid-level", "Full-time", "INR")
+    assert "role" in errs1 and "location" in errs1
+
+    # 2. Fill role only -> role error disappears, location error stays
+    errs2 = app.validate_search_inputs("Software Engineer", "in", "", "Mid-level", "Full-time", "INR")
+    assert "role" not in errs2 and "location" in errs2
+
+    # 3. Clear role again -> role error returns
+    errs3 = app.validate_search_inputs("   ", "in", "", "Mid-level", "Full-time", "INR")
+    assert "role" in errs3 and "location" in errs3
+
+    # 4. One-shot scroll_to_approval flag set only on plan_approval interrupt
+    app.st.session_state.clear()
+    app._init_session_state()
+    assert app.st.session_state.scroll_to_approval is False
+
+    app._handle_graph_output(
+        {"__interrupt__": [MagicMock(value={"type": "plan_approval", "plan_summary": {"original_job_title": "SWE"}})]}
+    )
+    assert app.st.session_state.scroll_to_approval is True
+
+    app._handle_graph_output({"final_report": {"role": "SWE"}, "final_report_markdown": "# OK"})
+    assert app.st.session_state.scroll_to_approval is False
