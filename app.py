@@ -306,6 +306,40 @@ def _inject_framer_3d_theme() -> None:
             color: var(--ink-muted);
         }
 
+        /* Equal-height 4-column metric card grid */
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            align-items: stretch;
+            margin-bottom: 8px;
+        }
+        .metric-grid .spotlight-card,
+        .metric-grid .surface-card {
+            height: 100%;
+            min-height: 168px;
+            justify-content: flex-start;
+            box-sizing: border-box;
+        }
+        .metric-grid .card-value {
+            overflow-wrap: anywhere;
+        }
+        .metric-grid .card-meta {
+            margin-top: auto;
+            padding-top: 12px;
+            line-height: 1.4;
+        }
+        @media (max-width: 900px) {
+            .metric-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 560px) {
+            .metric-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
         /* 3D Clarification Card */
         .clarify-banner {
             background: linear-gradient(180deg, #1e1e1e 0%, #141414 100%);
@@ -575,51 +609,33 @@ def _render_report(state_result: Dict[str, Any]) -> None:
         unsafe_allow_html=True,
     )
 
-    c1, c2, c3, c4 = st.columns(4)
-    with c1:
-        st.markdown(
-            f"""
+    st.markdown(
+        f"""
+        <div class="metric-grid">
             <div class="spotlight-card spotlight-violet">
                 <div class="card-eyebrow">Hiring Outlook</div>
                 <div class="card-value">{outlook}</div>
                 <div class="card-meta">{outlook_reason or "Market competitiveness"}</div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with c2:
-        st.markdown(
-            f"""
             <div class="surface-card">
                 <div class="card-eyebrow">Unique Postings</div>
                 <div class="card-value">{total_postings}</div>
                 <div class="card-meta">Live deduplicated jobs</div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with c3:
-        st.markdown(
-            f"""
             <div class="surface-card">
                 <div class="card-eyebrow">Salary Disclosure</div>
                 <div class="card-value">{disclosure_pct}%</div>
                 <div class="card-meta">{salary.get('disclosed_count', 0)} disclosed</div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with c4:
-        st.markdown(
-            f"""
             <div class="spotlight-card spotlight-magenta">
                 <div class="card-eyebrow">Median Salary</div>
                 <div class="card-value">{median_str}</div>
                 <div class="card-meta">Disclosed postings only</div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     st.markdown('<div class="framer-section-title">Executive Summary</div>', unsafe_allow_html=True)
     st.markdown(
@@ -845,9 +861,9 @@ def main() -> None:
     with hero_left:
         st.markdown(
             """
-            <h1 class="framer-hero-title">Scout talent markets<br/>with precision</h1>
+            <h1 class="framer-hero-title">Scout Talent Markets<br/>With Precision</h1>
             <p class="framer-hero-sub">
-                Analyze live job demand, compensation benchmarks, and in-demand skills for any role and location
+                Analyze Live Job Demand, Compensation Benchmarks, and in-demand Skills for any Role and Location
             </p>
             """,
             unsafe_allow_html=True,
@@ -1037,7 +1053,7 @@ def main() -> None:
             f"""
             <div class="clarify-banner">
                 <div class="card-eyebrow" style="color:#0099ff; margin-bottom:8px;">
-                    Search Plan Approval (Revisions: {plan_info.get('revisions', 0)} / {plan_info.get('max_revisions', 3)})
+                    PLAN EDITS USED: {plan_info.get('revisions', 0)} OF {plan_info.get('max_revisions', 3)}
                 </div>
                 <p style='margin:4px 0; color:#ffffff;'><strong>Title:</strong> {summary.get('original_job_title')}</p>
                 <p style='margin:4px 0; color:#ffffff;'><strong>Variations:</strong> {', '.join(summary.get('title_variations') or [])}</p>
