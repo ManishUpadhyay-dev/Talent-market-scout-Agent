@@ -1,0 +1,15 @@
+# Core Agent & LLM Frameworks
+langgraph>=1.3.0,<2.0.0
+langchain-core>=1.4.7,<2.0.0
+langchain-google-genai>=4.6.0,<5.0.0
+pydantic>=2.7.4,<3.0.0
+
+# Web UI (pinned <1.50.0 for Windows MAX_PATH compatibility)
+streamlit>=1.45.0,<1.50.0
+
+# Utilities & API Client
+python-dotenv>=1.0.0,<2.0.0
+requests>=2.31.0,<3.0.0
+
+# Development / Testing
+pytest>=8.0.0,<10.0.0

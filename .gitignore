@@ -1,0 +1,17 @@
+# Environment & secrets
+.env
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Generated reports (keep folder via .gitkeep)
+output/*
+!output/.gitkeep
+
+# IDE / OS files
+.vscode/
+.DS_Store

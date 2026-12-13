@@ -1,0 +1,249 @@
+{
+  "role": "Software Engineer",
+  "location": "Austin, Texas",
+  "hiring_outlook": "Competitive",
+  "hiring_outlook_reason": "With 143 total unique postings and 100 percent salary disclosure, employers face a balanced market with a median annual salary of 160403.20.",
+  "summary": "The Software Engineer market in Austin, Texas features 143 unique job postings with full 100 percent salary transparency, showing a median annual salary of 160403.20 and a middle 50 percent range between 130423.57 and 196044.31. Hiring activity is anchored by major enterprise employers such as Oracle, Charles Schwab, and Elastic. Java emerges as the leading technical requirement, appearing in 9 postings.",
+  "demand_total_postings": 143,
+  "recency": {
+    "posted_last_7_days": 52,
+    "posted_last_7_days_pct": 36.4,
+    "posted_last_30_days": 141,
+    "posted_last_30_days_pct": 98.6,
+    "older_than_30_days": 2,
+    "older_than_30_days_pct": 1.4,
+    "unknown_date_count": 0,
+    "unknown_date_pct": 0.0,
+    "percentage_denominator": "total_postings"
+  },
+  "salary": {
+    "currency": null,
+    "disclosed_count": 143,
+    "missing_salary_count": 0,
+    "records_used_count": 143,
+    "excluded_unknown_period_count": 0,
+    "excluded_other_currency_count": 0,
+    "salary_disclosure_pct": 100.0,
+    "median_salary": 160403.2,
+    "middle_50_low": 130423.57,
+    "middle_50_high": 196044.31,
+    "min_salary": 71759.67,
+    "max_salary": 46800000.0,
+    "period_breakdown": {
+      "annual": 140,
+      "weekly": 2,
+      "daily": 1
+    }
+  },
+  "top_skills": [
+    {
+      "skill": "Java",
+      "count": 9,
+      "percentage": 6.3
+    },
+    {
+      "skill": "GCP",
+      "count": 3,
+      "percentage": 2.1
+    },
+    {
+      "skill": ".NET",
+      "count": 3,
+      "percentage": 2.1
+    },
+    {
+      "skill": "C#",
+      "count": 3,
+      "percentage": 2.1
+    },
+    {
+      "skill": "SQL",
+      "count": 3,
+      "percentage": 2.1
+    },
+    {
+      "skill": "AWS",
+      "count": 3,
+      "percentage": 2.1
+    },
+    {
+      "skill": "C++",
+      "count": 2,
+      "percentage": 1.4
+    },
+    {
+      "skill": "Machine Learning",
+      "count": 2,
+      "percentage": 1.4
+    },
+    {
+      "skill": "MongoDB",
+      "count": 2,
+      "percentage": 1.4
+    },
+    {
+      "skill": "SQL Server",
+      "count": 2,
+      "percentage": 1.4
+    },
+    {
+      "skill": "Terraform",
+      "count": 2,
+      "percentage": 1.4
+    },
+    {
+      "skill": "Linux",
+      "count": 2,
+      "percentage": 1.4
+    },
+    {
+      "skill": "TypeScript",
+      "count": 2,
+      "percentage": 1.4
+    },
+    {
+      "skill": "Generative AI / LLMs",
+      "count": 2,
+      "percentage": 1.4
+    },
+    {
+      "skill": "Grafana",
+      "count": 2,
+      "percentage": 1.4
+    },
+    {
+      "skill": "Adobe Commerce",
+      "count": 2,
+      "percentage": 1.4
+    },
+    {
+      "skill": "dbt",
+      "count": 1,
+      "percentage": 0.7
+    },
+    {
+      "skill": "Ruby",
+      "count": 1,
+      "percentage": 0.7
+    },
+    {
+      "skill": "Kubernetes",
+      "count": 1,
+      "percentage": 0.7
+    },
+    {
+      "skill": "Apache Kafka",
+      "count": 1,
+      "percentage": 0.7
+    }
+  ],
+  "top_companies": [
+    {
+      "name": "Oracle",
+      "count": 16
+    },
+    {
+      "name": "Charles Schwab",
+      "count": 10
+    },
+    {
+      "name": "Elastic",
+      "count": 8
+    },
+    {
+      "name": "IBM",
+      "count": 5
+    },
+    {
+      "name": "Visa",
+      "count": 5
+    },
+    {
+      "name": "Oracle Corporation",
+      "count": 4
+    },
+    {
+      "name": "Emerson",
+      "count": 4
+    },
+    {
+      "name": "Apex Systems",
+      "count": 3
+    },
+    {
+      "name": "Procore Technologies",
+      "count": 3
+    },
+    {
+      "name": "Coinbase",
+      "count": 3
+    }
+  ],
+  "insights": [
+    {
+      "title": "Java Dominates Top Skill Demand",
+      "detail": "Java is the most frequently requested specific skill in the market, appearing across 9 unique postings.",
+      "confidence": "High",
+      "evidence_count": 9
+    },
+    {
+      "title": "Enterprise Hiring Concentration",
+      "detail": "Major technology and financial institutions like Oracle and Charles Schwab drive a significant portion of the posting volume.",
+      "confidence": "High",
+      "evidence_count": 26
+    },
+    {
+      "title": "Full Salary Transparency",
+      "detail": "All 143 job postings provide complete annual salary disclosure, providing clear compensation data for candidates and employers.",
+      "confidence": "High",
+      "evidence_count": 143
+    }
+  ],
+  "recommendations": [
+    "Leverage the 100 percent salary transparency data to benchmark competitive compensation packages within the middle 50 percent range of 130423.57 to 196044.31.",
+    "Prioritize candidate sourcing for Java proficiency since it represents the most in-demand specific skill in the market.",
+    "Align recruitment marketing strategies to compete effectively with major local employers like Oracle and Charles Schwab."
+  ],
+  "structured_recommendations": {
+    "suggested_job_title": "Software Engineer",
+    "recommended_salary_band": "130,424 - 196,044 (annualized middle 50%)",
+    "lead_skills": [
+      "Java",
+      "GCP",
+      ".NET",
+      "C#",
+      "SQL"
+    ],
+    "action_items": [
+      "Leverage the 100 percent salary transparency data to benchmark competitive compensation packages within the middle 50 percent range of 130423.57 to 196044.31.",
+      "Prioritize candidate sourcing for Java proficiency since it represents the most in-demand specific skill in the market.",
+      "Align recruitment marketing strategies to compete effectively with major local employers like Oracle and Charles Schwab."
+    ],
+    "explanation": "With 143 total unique postings and 100 percent salary disclosure, employers face a balanced market with a median annual salary of 160403.20.",
+    "evidence_counts": {
+      "postings_analyzed": 143,
+      "salary_records_used": 143,
+      "top_skill_postings": 9
+    },
+    "confidence": "High"
+  },
+  "run_notes": {
+    "retries_used": 0,
+    "batches_processed": 3,
+    "total_unique_postings": 143,
+    "clarification_asked": true,
+    "clarification_attempts": 1,
+    "clarification_stopped_early": false,
+    "clarification_history": [
+      {
+        "questions": "",
+        "answer": "Software Engineer, Austin, Senior"
+      }
+    ],
+    "errors": [],
+    "data_limitations": [
+      "Daily salaries normalized to annual using 260 working days/year.",
+      "Weekly salaries normalized to annual using 52 weeks/year."
+    ]
+  }
+}

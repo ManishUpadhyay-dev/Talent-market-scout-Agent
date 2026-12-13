@@ -1,0 +1,241 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "hiring_outlook": "Competitive",
+  "hiring_outlook_reason": "With 191 unique postings and a 5.8% salary disclosure rate, the market shows moderate activity and competition among top employers like Amazon.",
+  "summary": "The Data Analyst market in Bangalore features 191 unique postings with a median annual salary of 1,450,000 INR and a middle 50% range between 1,175,000 INR and 1,775,000 INR. Salary disclosure is low at 5.8%, encompassing 11 disclosed annual records. Top hiring companies are led by Amazon with 9 postings, followed by Natwest Group and Target.",
+  "demand_total_postings": 191,
+  "recency": {
+    "posted_last_7_days": 64,
+    "posted_last_7_days_pct": 33.5,
+    "posted_last_30_days": 186,
+    "posted_last_30_days_pct": 97.4,
+    "older_than_30_days": 0,
+    "older_than_30_days_pct": 0.0,
+    "unknown_date_count": 5,
+    "unknown_date_pct": 2.6,
+    "percentage_denominator": "total_postings"
+  },
+  "salary": {
+    "currency": "INR",
+    "disclosed_count": 11,
+    "missing_salary_count": 180,
+    "records_used_count": 11,
+    "excluded_unknown_period_count": 0,
+    "excluded_other_currency_count": 0,
+    "salary_disclosure_pct": 5.8,
+    "median_salary": 1450000.0,
+    "middle_50_low": 1175000.0,
+    "middle_50_high": 1775000.0,
+    "min_salary": 180000.0,
+    "max_salary": 2500000.0,
+    "period_breakdown": {
+      "annual": 11
+    }
+  },
+  "top_skills": [
+    {
+      "skill": "SQL",
+      "count": 14,
+      "percentage": 7.3
+    },
+    {
+      "skill": "AI",
+      "count": 12,
+      "percentage": 6.3
+    },
+    {
+      "skill": "Power BI",
+      "count": 8,
+      "percentage": 4.2
+    },
+    {
+      "skill": "Python",
+      "count": 7,
+      "percentage": 3.7
+    },
+    {
+      "skill": "PySpark",
+      "count": 6,
+      "percentage": 3.1
+    },
+    {
+      "skill": "Databricks",
+      "count": 6,
+      "percentage": 3.1
+    },
+    {
+      "skill": "Azure",
+      "count": 6,
+      "percentage": 3.1
+    },
+    {
+      "skill": "ETL",
+      "count": 5,
+      "percentage": 2.6
+    },
+    {
+      "skill": "Machine Learning",
+      "count": 5,
+      "percentage": 2.6
+    },
+    {
+      "skill": "Generative AI / LLMs",
+      "count": 5,
+      "percentage": 2.6
+    },
+    {
+      "skill": "AWS",
+      "count": 4,
+      "percentage": 2.1
+    },
+    {
+      "skill": "Apache Spark",
+      "count": 4,
+      "percentage": 2.1
+    },
+    {
+      "skill": "MDM",
+      "count": 4,
+      "percentage": 2.1
+    },
+    {
+      "skill": "SAP",
+      "count": 3,
+      "percentage": 1.6
+    },
+    {
+      "skill": "GIS",
+      "count": 3,
+      "percentage": 1.6
+    },
+    {
+      "skill": "Salesforce",
+      "count": 2,
+      "percentage": 1.0
+    },
+    {
+      "skill": "Azure Data Factory",
+      "count": 2,
+      "percentage": 1.0
+    },
+    {
+      "skill": "dbt",
+      "count": 2,
+      "percentage": 1.0
+    },
+    {
+      "skill": "Snowflake",
+      "count": 2,
+      "percentage": 1.0
+    },
+    {
+      "skill": "Informatica",
+      "count": 2,
+      "percentage": 1.0
+    }
+  ],
+  "top_companies": [
+    {
+      "name": "Amazon",
+      "count": 9
+    },
+    {
+      "name": "Natwest Group",
+      "count": 6
+    },
+    {
+      "name": "Target",
+      "count": 5
+    },
+    {
+      "name": "MiQ",
+      "count": 4
+    },
+    {
+      "name": "Eurofins GSC IT DC",
+      "count": 3
+    },
+    {
+      "name": "ascendion",
+      "count": 3
+    },
+    {
+      "name": "TE Connectivity",
+      "count": 3
+    },
+    {
+      "name": "Brillio",
+      "count": 3
+    },
+    {
+      "name": "ADCI - Karnataka",
+      "count": 3
+    },
+    {
+      "name": "Infosys Limited",
+      "count": 3
+    }
+  ],
+  "insights": [
+    {
+      "title": "SQL Leads Skill Demand",
+      "detail": "SQL is the most frequently demanded skill appearing in 14 postings.",
+      "confidence": "High",
+      "evidence_count": 14
+    },
+    {
+      "title": "Emerging AI Demand",
+      "detail": "AI is the second most requested skill, appearing in 12 postings.",
+      "confidence": "High",
+      "evidence_count": 12
+    },
+    {
+      "title": "Top Employer Activity",
+      "detail": "Amazon leads the market volume with 9 unique job postings.",
+      "confidence": "High",
+      "evidence_count": 9
+    }
+  ],
+  "recommendations": [
+    "Focus candidate sourcing efforts on SQL and AI proficiency as they represent the highest skill demand.",
+    "Benchmark compensation packages against the median salary of 1,450,000 INR and the middle 50% range of 1,175,000 INR to 1,775,000 INR.",
+    "Improve salary transparency beyond the current 5.8% disclosure rate to attract top analytical talent more effectively."
+  ],
+  "structured_recommendations": {
+    "suggested_job_title": "Data Analyst",
+    "recommended_salary_band": "INR 1,175,000 - INR 1,775,000 (annualized middle 50%)",
+    "lead_skills": [
+      "SQL",
+      "AI",
+      "Power BI",
+      "Python",
+      "PySpark"
+    ],
+    "action_items": [
+      "Focus candidate sourcing efforts on SQL and AI proficiency as they represent the highest skill demand.",
+      "Benchmark compensation packages against the median salary of 1,450,000 INR and the middle 50% range of 1,175,000 INR to 1,775,000 INR.",
+      "Improve salary transparency beyond the current 5.8% disclosure rate to attract top analytical talent more effectively."
+    ],
+    "explanation": "With 191 unique postings and a 5.8% salary disclosure rate, the market shows moderate activity and competition among top employers like Amazon.",
+    "evidence_counts": {
+      "postings_analyzed": 191,
+      "salary_records_used": 11,
+      "top_skill_postings": 14
+    },
+    "confidence": "High"
+  },
+  "run_notes": {
+    "retries_used": 0,
+    "batches_processed": 4,
+    "total_unique_postings": 191,
+    "clarification_asked": false,
+    "clarification_attempts": 0,
+    "clarification_stopped_early": false,
+    "clarification_history": [],
+    "errors": [],
+    "data_limitations": [
+      "180 of 191 postings did not disclose salary."
+    ]
+  }
+}
