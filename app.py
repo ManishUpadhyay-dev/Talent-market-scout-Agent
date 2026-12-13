@@ -811,9 +811,9 @@ def main() -> None:
     with hero_left:
         st.markdown(
             """
-            <h1 class="framer-hero-title">Scout talent markets<br/>with precision.</h1>
+            <h1 class="framer-hero-title">Scout talent markets<br/>with precision</h1>
             <p class="framer-hero-sub">
-                Analyze live job demand, compensation benchmarks, and in-demand skills for any role and location.
+                Analyze live job demand, compensation benchmarks, and in-demand skills for any role and location
             </p>
             """,
             unsafe_allow_html=True,
