@@ -15,3 +15,7 @@ output/*
 # IDE / OS files
 .vscode/
 .DS_Store
+
+# Local write-ups (excluded from public repo)
+WRITEUP.md
+FINAL_ONE_PAGE_WRITEUP.md
